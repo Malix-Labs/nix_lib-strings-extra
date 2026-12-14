@@ -1,34 +1,18 @@
 {
-  inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+  description = "An extension of Nix lib for strings";
 
-    flake-parts = {
-      url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "nixpkgs";
-    };
-
-    template-nix = {
-      url = "github:Malix-Labs/Template-Nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-      };
-    };
-  };
-
-  nixConfig = {
-    extra-experimental-features = [
-      "nix-command"
-      "flakes"
-      "pipe-operators"
-    ];
-    lint-url-literals = "warn";
-    log-lines = 50;
-  };
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
   outputs =
-    inputs@{ flake-parts, template-nix, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ template-nix.flakeModules.default ];
-    };
+    { nixpkgs }:
+    let
+      inherit (nixpkgs) lib;
+
+      directory_source = ./src;
+
+      characters = import "${directory_source}/characters.nix" { inherit lib; };
+      parse = import "${directory_source}/parse.nix" { inherit lib characters; };
+      case = import "${directory_source}/case.nix" { inherit lib parse; };
+    in
+    characters // parse // case;
 }
