@@ -20,7 +20,7 @@ in
     let
       # Step 1: Split by any non-alphanumeric character (discarding them)
       # This handles spaces, underscores, hyphens, dots, etc.
-      parts = splitStringBy (prev: curr: !elem curr wordChars) false str;
+      parts = splitStringBy (_prev: curr: !elem curr wordChars) false str;
 
       # Step 2: Split each part by case transitions (camelCase) or digit transitions (v1)
       splitPart =
